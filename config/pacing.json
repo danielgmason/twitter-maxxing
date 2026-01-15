@@ -1,0 +1,40 @@
+{
+  "timing": {
+    "search_interval_seconds": {
+      "min": 30,
+      "max": 60,
+      "description": "Wait time between search queries"
+    },
+    "scroll_pause_seconds": {
+      "min": 5,
+      "max": 15,
+      "description": "Pause between scroll actions"
+    },
+    "action_delay_seconds": {
+      "min": 10,
+      "max": 30,
+      "description": "Delay between major actions (post, follow, etc.)"
+    },
+    "typing_delay_ms": {
+      "min": 50,
+      "max": 150,
+      "description": "Simulated typing delay per character"
+    },
+    "page_load_wait_seconds": {
+      "min": 2,
+      "max": 5,
+      "description": "Wait after navigation for page to load"
+    }
+  },
+  "limits": {
+    "discovery_batch_size": 10,
+    "max_posts_per_session": 5,
+    "max_follows_per_session": 10,
+    "max_searches_per_cycle": 5
+  },
+  "behavior": {
+    "randomize_timing": true,
+    "add_natural_pauses": true,
+    "vary_scroll_distance": true
+  }
+}

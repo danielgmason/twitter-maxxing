@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Twitter Maxxing</title>
+    <style>
+        :root {
+            --bg-primary: #15202b;
+            --bg-secondary: #192734;
+            --bg-tertiary: #22303c;
+            --text-primary: #ffffff;
+            --text-secondary: #8899a6;
+            --accent: #1da1f2;
+            --accent-hover: #1a91da;
+            --success: #17bf63;
+            --warning: #ffad1f;
+            --danger: #e0245e;
+            --border: #38444d;
+            --purple: #9b59b6;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        /* Layout */
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .main {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        /* Logo */
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--accent);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Navigation */
+        .nav-section {
+            margin-bottom: 20px;
+        }
+
+        .nav-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+            margin-bottom: 4px;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .nav-item .badge {
+            margin-left: auto;
+            background: var(--bg-tertiary);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+        }
+
+        .nav-item.active .badge {
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* Account selector */
+        .account-selector {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .current-account {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .account-avatar {
+            width: 36px;
+            height: 36px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .account-info {
+            flex: 1;
+        }
+
+        .account-handle {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .account-status {
+            font-size: 12px;
+            color: var(--success);
+        }
+
+        /* Views */
+        .view {
+            display: none;
+            max-width: 900px;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        /* Page header */
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .form-hint {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: #000;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-primary);
+        }
+
+        .btn-large {
+            padding: 14px 28px;
+            font-size: 16px;
+        }
+
+        /* Account list */
+        .account-list {
+            display: grid;
+            gap: 16px;
+        }
+
+        .account-card {
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .account-card:hover {
+            border-color: var(--accent);
+        }
+
+        .account-card.active {
+            border-color: var(--success);
+        }
+
+        .account-card .avatar {
+            width: 48px;
+            height: 48px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .account-card .details {
+            flex: 1;
+        }
+
+        .account-card .handle {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .account-card .mission {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .account-card .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* Onboarding */
+        .onboarding {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .onboarding-step {
+            display: none;
+        }
+
+        .onboarding-step.active {
+            display: block;
+        }
+
+        .step-indicator {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 40px;
+        }
+
+        .step-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--bg-tertiary);
+        }
+
+        .step-dot.active {
+            background: var(--accent);
+        }
+
+        .step-dot.completed {
+            background: var(--success);
+        }
+
+        /* Tags input */
+        .tags-input {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 8px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            min-height: 50px;
+        }
+
+        .tag {
+            background: var(--accent);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tag-remove {
+            cursor: pointer;
+            opacity: 0.7;
+        }
+
+        .tag-remove:hover {
+            opacity: 1;
+        }
+
+        .tags-input input {
+            border: none;
+            background: transparent;
+            flex: 1;
+            min-width: 100px;
+            padding: 4px;
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--bg-tertiary);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* Engagement cards (from dashboard) */
+        .engagement-pair {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            border: 2px solid var(--border);
+        }
+
+        .engagement-pair.has-draft {
+            border-color: var(--accent);
+        }
+
+        .pair-header {
+            background: var(--bg-tertiary);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .pair-number {
+            background: var(--accent);
+            color: #fff;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .original-post, .draft-reply {
+            padding: 20px;
+        }
+
+        .draft-reply {
+            background: rgba(29, 161, 242, 0.05);
+            border-top: 1px solid var(--border);
+        }
+
+        .section-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .draft-content {
+            background: var(--bg-primary);
+            padding: 14px;
+            border-radius: 8px;
+            border-left: 3px solid var(--accent);
+            white-space: pre-wrap;
+            font-size: 14px;
+        }
+
+        .relevance-box {
+            background: var(--bg-tertiary);
+            padding: 10px 12px;
+            border-radius: 8px;
+            border-left: 3px solid var(--purple);
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 12px;
+        }
+
+        .feedback-row {
+            display: flex;
+            gap: 16px;
+            padding: 16px 20px;
+            background: var(--bg-tertiary);
+            border-top: 1px solid var(--border);
+        }
+
+        .feedback-group {
+            flex: 1;
+        }
+
+        .feedback-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .feedback-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .empty-state-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--success);
+            color: #000;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+            display: none;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.error {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Loading */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--bg-tertiary);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        /* Persona selector */
+        .persona-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .persona-card {
+            background: var(--bg-tertiary);
+            padding: 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .persona-card:hover {
+            border-color: var(--accent);
+        }
+
+        .persona-card.selected {
+            border-color: var(--success);
+            background: rgba(23, 191, 99, 0.1);
+        }
+
+        .persona-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .persona-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="logo">
+                <div class="logo-icon">TM</div>
+                <span>Twitter Maxxing</span>
+            </div>
+
+            <nav class="nav-section">
+                <div class="nav-label">Main</div>
+                <div class="nav-item active" data-view="dashboard">
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item" data-view="discovery">
+                    <span>Discovery</span>
+                    <span class="badge" id="drafts-count">0</span>
+                </div>
+                <div class="nav-item" data-view="settings">
+                    <span>Settings</span>
+                </div>
+            </nav>
+
+            <nav class="nav-section">
+                <div class="nav-label">Accounts</div>
+                <div class="nav-item" data-view="accounts">
+                    <span>Manage Accounts</span>
+                </div>
+                <div class="nav-item" onclick="showAddAccountModal()">
+                    <span>+ Add Account</span>
+                </div>
+            </nav>
+
+            <div class="account-selector" id="account-selector">
+                <div class="current-account" onclick="showAccountSwitcher()">
+                    <div class="account-avatar" id="current-avatar">?</div>
+                    <div class="account-info">
+                        <div class="account-handle" id="current-handle">No account</div>
+                        <div class="account-status" id="current-status">Select an account</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main content -->
+        <main class="main">
+            <!-- Dashboard View -->
+            <div class="view active" id="view-dashboard">
+                <div class="page-header">
+                    <h1 class="page-title">Dashboard</h1>
+                    <p class="page-subtitle">Overview of your Twitter engagement activity</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-discovered">0</div>
+                        <div class="stat-label">Posts Discovered</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-drafts">0</div>
+                        <div class="stat-label">Drafts Ready</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-approved">0</div>
+                        <div class="stat-label">Approved</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-posted">0</div>
+                        <div class="stat-label">Posted</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Quick Actions</h2>
+                    </div>
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                        <button class="btn btn-primary btn-large" onclick="runDiscovery()">
+                            Run Discovery Cycle
+                        </button>
+                        <button class="btn btn-secondary btn-large" onclick="navigate('discovery')">
+                            Review Drafts
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card" id="recent-activity">
+                    <div class="card-header">
+                        <h2 class="card-title">Recent Activity</h2>
+                    </div>
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <div class="empty-state-title">No activity yet</div>
+                        <p>Run a discovery cycle to find engagement opportunities</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Discovery View -->
+            <div class="view" id="view-discovery">
+                <div class="page-header">
+                    <h1 class="page-title">Discovery & Drafts</h1>
+                    <p class="page-subtitle">Review discovered posts and approve drafts</p>
+                </div>
+
+                <div id="discovery-content">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔍</div>
+                        <div class="empty-state-title">No discoveries yet</div>
+                        <p>Run a discovery cycle to find relevant posts</p>
+                        <button class="btn btn-primary" style="margin-top: 16px;" onclick="runDiscovery()">
+                            Run Discovery
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Accounts View -->
+            <div class="view" id="view-accounts">
+                <div class="page-header">
+                    <h1 class="page-title">Manage Accounts</h1>
+                    <p class="page-subtitle">Add and configure Twitter accounts</p>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <button class="btn btn-primary" onclick="showAddAccountModal()">
+                        + Add New Account
+                    </button>
+                </div>
+
+                <div class="account-list" id="accounts-list">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div class="view" id="view-settings">
+                <div class="page-header">
+                    <h1 class="page-title">Settings</h1>
+                    <p class="page-subtitle">Configure your active account</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Mission & Goals</h2>
+                    </div>
+
+                    <form id="settings-form">
+                        <div class="form-group">
+                            <label class="form-label">Product/Brand Name</label>
+                            <input type="text" id="setting-product" placeholder="e.g., VaultRunner">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Tagline</label>
+                            <input type="text" id="setting-tagline" placeholder="e.g., Secure browser automation for AI agents">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Goal</label>
+                            <textarea id="setting-goal" placeholder="What are you trying to achieve? e.g., Build awareness among AI developers..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Target Audience</label>
+                            <div class="tags-input" id="target-audience-tags">
+                                <input type="text" placeholder="Type and press Enter to add">
+                            </div>
+                            <p class="form-hint">Press Enter to add each audience segment</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Engagement Triggers</label>
+                            <div class="tags-input" id="triggers-tags">
+                                <input type="text" placeholder="Type and press Enter to add">
+                            </div>
+                            <p class="form-hint">What topics/situations should trigger engagement?</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Topics to Avoid</label>
+                            <div class="tags-input" id="avoid-tags">
+                                <input type="text" placeholder="Type and press Enter to add">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Engagement Persona</label>
+                            <div class="persona-grid" id="persona-grid">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-success btn-large">
+                            Save Settings
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Account Modal -->
+    <div class="modal-overlay" id="add-account-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Add Twitter Account</h3>
+                <button class="modal-close" onclick="hideAddAccountModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="add-account-form">
+                    <div class="form-group">
+                        <label class="form-label">Account ID (internal)</label>
+                        <input type="text" id="new-account-id" placeholder="e.g., vaultrunner_main" required>
+                        <p class="form-hint">A unique identifier for this account (no spaces)</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Twitter Handle</label>
+                        <input type="text" id="new-twitter-handle" placeholder="@yourhandle" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">VaultRunner Item ID (optional)</label>
+                        <input type="text" id="new-vault-item-id" placeholder="From 1Password">
+                        <p class="form-hint">If you have credentials in 1Password for this account</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Product/Brand (optional)</label>
+                        <input type="text" id="new-product" placeholder="What are you promoting?">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="hideAddAccountModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="createAccount()">Create Account</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // State
+        let accounts = [];
+        let activeAccountId = null;
+        let activeAccountData = null;
+        let personas = {};
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAccounts();
+            loadPersonas();
+            setupNavigation();
+            setupTagInputs();
+            setupForms();
+        });
+
+        // Navigation
+        function setupNavigation() {
+            document.querySelectorAll('.nav-item[data-view]').forEach(item => {
+                item.addEventListener('click', () => {
+                    navigate(item.dataset.view);
+                });
+            });
+        }
+
+        function navigate(viewId) {
+            // Update nav
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.toggle('active', item.dataset.view === viewId);
+            });
+
+            // Update views
+            document.querySelectorAll('.view').forEach(view => {
+                view.classList.toggle('active', view.id === `view-${viewId}`);
+            });
+
+            // Load view-specific data
+            if (viewId === 'accounts') loadAccounts();
+            if (viewId === 'settings') loadSettings();
+            if (viewId === 'discovery') loadDiscovery();
+            if (viewId === 'dashboard') loadDashboard();
+        }
+
+        // API calls
+        async function api(path, options = {}) {
+            const res = await fetch(`/api${path}`, {
+                ...options,
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...options.headers
+                },
+                body: options.body ? JSON.stringify(options.body) : undefined
+            });
+            return res.json();
+        }
+
+        // Load accounts
+        async function loadAccounts() {
+            const data = await api('/accounts');
+            accounts = data.accounts || [];
+            activeAccountId = data.activeAccountId;
+
+            renderAccountsList();
+            updateAccountSelector();
+
+            if (activeAccountId) {
+                loadActiveAccountData();
+            }
+        }
+
+        async function loadActiveAccountData() {
+            if (!activeAccountId) return;
+            activeAccountData = await api(`/accounts/${activeAccountId}`);
+            updateDashboardStats();
+        }
+
+        function renderAccountsList() {
+            const container = document.getElementById('accounts-list');
+
+            if (accounts.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">👤</div>
+                        <div class="empty-state-title">No accounts yet</div>
+                        <p>Add your first Twitter account to get started</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = accounts.map(acc => `
+                <div class="account-card ${acc.account_id === activeAccountId ? 'active' : ''}"
+                     onclick="activateAccount('${acc.account_id}')">
+                    <div class="avatar">${(acc.twitter_handle || '?')[0].toUpperCase()}</div>
+                    <div class="details">
+                        <div class="handle">${acc.twitter_handle || acc.account_id}</div>
+                        <div class="mission">${acc.mission?.product || 'No product set'}</div>
+                    </div>
+                    <div class="actions">
+                        <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); editAccount('${acc.account_id}')">
+                            Edit
+                        </button>
+                        ${acc.account_id === activeAccountId
+                            ? '<span style="color: var(--success); font-size: 12px;">Active</span>'
+                            : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateAccountSelector() {
+            const activeAccount = accounts.find(a => a.account_id === activeAccountId);
+
+            document.getElementById('current-avatar').textContent =
+                activeAccount ? (activeAccount.twitter_handle || '?')[0].toUpperCase() : '?';
+            document.getElementById('current-handle').textContent =
+                activeAccount ? activeAccount.twitter_handle : 'No account';
+            document.getElementById('current-status').textContent =
+                activeAccount ? 'Active' : 'Select an account';
+        }
+
+        async function activateAccount(accountId) {
+            await api(`/accounts/${accountId}/activate`, { method: 'POST' });
+            activeAccountId = accountId;
+            await loadActiveAccountData();
+            renderAccountsList();
+            updateAccountSelector();
+            showToast('Account activated');
+        }
+
+        // Load personas
+        async function loadPersonas() {
+            const data = await api('/personas');
+            personas = data.personas || {};
+            renderPersonaGrid();
+        }
+
+        function renderPersonaGrid() {
+            const container = document.getElementById('persona-grid');
+            if (!container) return;
+
+            container.innerHTML = Object.entries(personas).map(([id, persona]) => `
+                <div class="persona-card" data-persona="${id}" onclick="selectPersona('${id}')">
+                    <div class="persona-name">${persona.name}</div>
+                    <div class="persona-desc">${persona.description}</div>
+                </div>
+            `).join('');
+        }
+
+        function selectPersona(id) {
+            document.querySelectorAll('.persona-card').forEach(card => {
+                card.classList.toggle('selected', card.dataset.persona === id);
+            });
+        }
+
+        // Settings
+        async function loadSettings() {
+            if (!activeAccountId || !activeAccountData) return;
+
+            const profile = activeAccountData.profile;
+
+            document.getElementById('setting-product').value = profile.mission?.product || '';
+            document.getElementById('setting-tagline').value = profile.mission?.tagline || '';
+            document.getElementById('setting-goal').value = profile.mission?.goal || '';
+
+            // Load tags
+            loadTagsIntoInput('target-audience-tags', profile.mission?.target_audience || []);
+            loadTagsIntoInput('triggers-tags', profile.mission?.engagement_triggers || []);
+            loadTagsIntoInput('avoid-tags', profile.avoid_topics || []);
+
+            // Select persona
+            if (profile.persona_id) {
+                selectPersona(profile.persona_id);
+            }
+        }
+
+        function setupForms() {
+            document.getElementById('settings-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await saveSettings();
+            });
+        }
+
+        async function saveSettings() {
+            if (!activeAccountId) {
+                showToast('No account selected', 'error');
+                return;
+            }
+
+            const selectedPersona = document.querySelector('.persona-card.selected')?.dataset.persona;
+
+            const updates = {
+                mission: {
+                    product: document.getElementById('setting-product').value,
+                    tagline: document.getElementById('setting-tagline').value,
+                    goal: document.getElementById('setting-goal').value,
+                    target_audience: getTagsFromInput('target-audience-tags'),
+                    engagement_triggers: getTagsFromInput('triggers-tags')
+                },
+                avoid_topics: getTagsFromInput('avoid-tags'),
+                persona_id: selectedPersona || 'technical_practitioner'
+            };
+
+            await api(`/accounts/${activeAccountId}`, {
+                method: 'PUT',
+                body: updates
+            });
+
+            showToast('Settings saved');
+            await loadActiveAccountData();
+        }
+
+        // Tags input
+        function setupTagInputs() {
+            document.querySelectorAll('.tags-input').forEach(container => {
+                const input = container.querySelector('input');
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const value = input.value.trim();
+                        if (value) {
+                            addTag(container, value);
+                            input.value = '';
+                        }
+                    }
+                });
+            });
+        }
+
+        function addTag(container, value) {
+            const tag = document.createElement('span');
+            tag.className = 'tag';
+            tag.innerHTML = `${value} <span class="tag-remove" onclick="this.parentElement.remove()">×</span>`;
+            container.insertBefore(tag, container.querySelector('input'));
+        }
+
+        function loadTagsIntoInput(containerId, tags) {
+            const container = document.getElementById(containerId);
+            container.querySelectorAll('.tag').forEach(t => t.remove());
+            tags.forEach(tag => addTag(container, tag));
+        }
+
+        function getTagsFromInput(containerId) {
+            const container = document.getElementById(containerId);
+            return Array.from(container.querySelectorAll('.tag')).map(t =>
+                t.textContent.replace('×', '').trim()
+            );
+        }
+
+        // Dashboard
+        function loadDashboard() {
+            updateDashboardStats();
+        }
+
+        function updateDashboardStats() {
+            if (!activeAccountData) return;
+
+            const discovered = activeAccountData.discovered?.posts?.length || 0;
+            const drafts = activeAccountData.drafts?.drafts?.filter(d => d.status === 'pending_review')?.length || 0;
+            const approved = activeAccountData.drafts?.drafts?.filter(d => d.status === 'approved')?.length || 0;
+            const posted = activeAccountData.drafts?.drafts?.filter(d => d.status === 'posted')?.length || 0;
+
+            document.getElementById('stat-discovered').textContent = discovered;
+            document.getElementById('stat-drafts').textContent = drafts;
+            document.getElementById('stat-approved').textContent = approved;
+            document.getElementById('stat-posted').textContent = posted;
+
+            document.getElementById('drafts-count').textContent = drafts;
+        }
+
+        // Discovery
+        async function loadDiscovery() {
+            if (!activeAccountId || !activeAccountData) {
+                document.getElementById('discovery-content').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">👤</div>
+                        <div class="empty-state-title">No account selected</div>
+                        <p>Select an account to view discoveries</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const posts = activeAccountData.discovered?.posts || [];
+            const drafts = activeAccountData.drafts?.drafts || [];
+
+            if (posts.length === 0) {
+                document.getElementById('discovery-content').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔍</div>
+                        <div class="empty-state-title">No discoveries yet</div>
+                        <p>Run a discovery cycle to find relevant posts</p>
+                        <button class="btn btn-primary" style="margin-top: 16px;" onclick="runDiscovery()">
+                            Run Discovery
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            // Render engagement pairs
+            const html = posts.map((post, idx) => {
+                const draft = drafts.find(d => d.for_post_id === post.id);
+                return renderEngagementPair(post, draft, idx + 1);
+            }).join('');
+
+            document.getElementById('discovery-content').innerHTML = html;
+        }
+
+        function renderEngagementPair(post, draft, num) {
+            const hasDraft = !!draft;
+            const scoreClass = post.relevance_score >= 8 ? 'success' :
+                              post.relevance_score >= 6 ? 'warning' : 'secondary';
+
+            return `
+                <div class="engagement-pair ${hasDraft ? 'has-draft' : ''}">
+                    <div class="pair-header">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <span class="pair-number">${num}</span>
+                            <span style="font-weight: 600;">${post.author}</span>
+                        </div>
+                        <span style="color: var(--${hasDraft ? 'success' : 'text-secondary'});">
+                            ${hasDraft ? '● Draft Ready' : '○ No Draft'}
+                        </span>
+                    </div>
+
+                    <div class="original-post">
+                        <div class="section-label">Original Post Found</div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <span style="color: var(--accent);">${post.author}</span>
+                            <span style="color: var(--${scoreClass});">Relevance: ${post.relevance_score}/10</span>
+                        </div>
+                        <p>${post.content_summary}</p>
+                        <div class="relevance-box">
+                            <strong style="color: var(--purple);">Why relevant:</strong> ${post.relevance_reason}
+                        </div>
+                    </div>
+
+                    ${hasDraft ? `
+                        <div class="draft-reply">
+                            <div class="section-label" style="color: var(--accent);">↳ Your Draft Reply</div>
+                            <div class="draft-content">${draft.draft_reply}</div>
+                        </div>
+                        <div class="feedback-row">
+                            <div class="feedback-group">
+                                <div class="feedback-label">Post Quality</div>
+                                <div class="feedback-buttons">
+                                    <button class="btn btn-success btn-sm">Good Find</button>
+                                    <button class="btn btn-secondary btn-sm">Skip</button>
+                                </div>
+                            </div>
+                            <div class="feedback-group">
+                                <div class="feedback-label">Draft Action</div>
+                                <div class="feedback-buttons">
+                                    <button class="btn btn-success btn-sm" onclick="approveDraft('${draft.id}')">Approve</button>
+                                    <button class="btn btn-secondary btn-sm">Edit</button>
+                                    <button class="btn btn-danger btn-sm" onclick="rejectDraft('${draft.id}')">Reject</button>
+                                </div>
+                            </div>
+                        </div>
+                    ` : `
+                        <div style="padding: 20px; text-align: center; background: var(--bg-tertiary);">
+                            No draft generated
+                            <button class="btn btn-primary btn-sm" style="margin-left: 10px;">Generate Draft</button>
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        async function approveDraft(draftId) {
+            await api(`/accounts/${activeAccountId}/drafts/${draftId}/approve`, { method: 'POST' });
+            showToast('Draft approved');
+            await loadActiveAccountData();
+            loadDiscovery();
+        }
+
+        async function rejectDraft(draftId) {
+            await api(`/accounts/${activeAccountId}/drafts/${draftId}/reject`, { method: 'POST' });
+            showToast('Draft rejected');
+            await loadActiveAccountData();
+            loadDiscovery();
+        }
+
+        // Modal
+        function showAddAccountModal() {
+            document.getElementById('add-account-modal').classList.add('show');
+        }
+
+        function hideAddAccountModal() {
+            document.getElementById('add-account-modal').classList.remove('show');
+            document.getElementById('add-account-form').reset();
+        }
+
+        async function createAccount() {
+            const accountId = document.getElementById('new-account-id').value.trim().replace(/\s+/g, '_');
+            const handle = document.getElementById('new-twitter-handle').value.trim();
+            const vaultItemId = document.getElementById('new-vault-item-id').value.trim();
+            const product = document.getElementById('new-product').value.trim();
+
+            if (!accountId || !handle) {
+                showToast('Account ID and Twitter handle are required', 'error');
+                return;
+            }
+
+            const result = await api('/accounts', {
+                method: 'POST',
+                body: {
+                    account_id: accountId,
+                    twitter_handle: handle,
+                    vault_item_id: vaultItemId || null,
+                    mission: {
+                        product: product,
+                        tagline: '',
+                        goal: '',
+                        target_audience: [],
+                        engagement_triggers: []
+                    }
+                }
+            });
+
+            if (result.error) {
+                showToast(result.error, 'error');
+                return;
+            }
+
+            hideAddAccountModal();
+            showToast('Account created');
+            await loadAccounts();
+
+            // Activate the new account
+            await activateAccount(accountId);
+            navigate('settings');
+        }
+
+        function editAccount(accountId) {
+            activateAccount(accountId);
+            navigate('settings');
+        }
+
+        function showAccountSwitcher() {
+            navigate('accounts');
+        }
+
+        // Discovery (placeholder - actual discovery runs via Claude Code)
+        function runDiscovery() {
+            showToast('Discovery runs via Claude Code. Use: claude "Run discovery for the active account"');
+        }
+
+        // Toast
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast show ${type}`;
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+    </script>
+</body>
+</html>

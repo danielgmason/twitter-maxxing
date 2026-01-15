@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Twitter Maxxing - Review Dashboard</title>
+    <style>
+        :root {
+            --bg-primary: #15202b;
+            --bg-secondary: #192734;
+            --bg-tertiary: #22303c;
+            --text-primary: #ffffff;
+            --text-secondary: #8899a6;
+            --accent: #1da1f2;
+            --accent-hover: #1a91da;
+            --success: #17bf63;
+            --warning: #ffad1f;
+            --danger: #e0245e;
+            --border: #38444d;
+            --purple: #9b59b6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .status-badge {
+            background: var(--bg-tertiary);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .status-badge.active {
+            background: var(--success);
+            color: #000;
+        }
+
+        .discovery-config {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+        }
+
+        .config-item {
+            background: var(--bg-tertiary);
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .config-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .config-value {
+            font-size: 15px;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        /* Engagement Pair Cards */
+        .engagement-pair {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            margin-bottom: 24px;
+            overflow: hidden;
+            border: 2px solid var(--border);
+        }
+
+        .engagement-pair.has-draft {
+            border-color: var(--accent);
+        }
+
+        .pair-header {
+            background: var(--bg-tertiary);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .pair-number {
+            background: var(--accent);
+            color: #fff;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .pair-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .status-dot.draft-ready {
+            background: var(--success);
+        }
+
+        .status-dot.no-draft {
+            background: var(--text-secondary);
+        }
+
+        /* Original Post Section */
+        .original-post {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .post-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .post-label::before {
+            content: "";
+            display: inline-block;
+            width: 12px;
+            height: 2px;
+            background: var(--accent);
+        }
+
+        .author-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .author {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .author-handle {
+            color: var(--accent);
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .author-name {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .relevance-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            background: var(--bg-tertiary);
+        }
+
+        .score-high { color: var(--success); }
+        .score-medium { color: var(--warning); }
+        .score-low { color: var(--text-secondary); }
+
+        .post-content {
+            font-size: 15px;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .relevance-reason {
+            background: var(--bg-tertiary);
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            border-left: 3px solid var(--purple);
+        }
+
+        .relevance-reason strong {
+            color: var(--purple);
+        }
+
+        /* Draft Reply Section */
+        .draft-reply {
+            padding: 20px;
+            background: rgba(29, 161, 242, 0.05);
+        }
+
+        .draft-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .draft-label::before {
+            content: "↳";
+            font-size: 16px;
+        }
+
+        .draft-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .promo-badge {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 10px;
+        }
+
+        .promo-low {
+            background: rgba(23, 191, 99, 0.2);
+            color: var(--success);
+        }
+        .promo-medium {
+            background: rgba(255, 173, 31, 0.2);
+            color: var(--warning);
+        }
+        .promo-high {
+            background: rgba(224, 36, 94, 0.2);
+            color: var(--danger);
+        }
+
+        .draft-content {
+            background: var(--bg-primary);
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            white-space: pre-wrap;
+            margin-bottom: 12px;
+            border-left: 3px solid var(--accent);
+        }
+
+        .meta-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .meta-tag {
+            background: var(--bg-tertiary);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* No Draft State */
+        .no-draft-section {
+            padding: 20px;
+            background: var(--bg-tertiary);
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .no-draft-section button {
+            margin-top: 10px;
+        }
+
+        /* Feedback Section */
+        .feedback-section {
+            padding: 16px 20px;
+            background: var(--bg-tertiary);
+            border-top: 1px solid var(--border);
+        }
+
+        .feedback-row {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .feedback-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .feedback-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .feedback-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-approve {
+            background: var(--success);
+            color: #000;
+        }
+
+        .btn-edit {
+            background: var(--warning);
+            color: #000;
+        }
+
+        .btn-reject {
+            background: transparent;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .btn-reject:hover {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-primary);
+        }
+
+        .btn-generate {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        textarea {
+            width: 100%;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px;
+            color: var(--text-primary);
+            font-size: 13px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 60px;
+            margin-top: 8px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .connection-line {
+            width: 2px;
+            height: 20px;
+            background: var(--accent);
+            margin: 0 auto;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--success);
+            color: #000;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+            display: none;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .strategy-feedback {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .strategy-feedback textarea {
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Twitter Maxxing Dashboard</h1>
+            <div class="status-badge active">Test Mode - @dgmason</div>
+        </header>
+
+        <div class="discovery-config">
+            <div class="section-header">
+                <span class="section-title">Discovery Strategy</span>
+                <button class="btn btn-secondary" onclick="toggleStrategyFeedback()">Provide Feedback</button>
+            </div>
+            <div class="config-grid">
+                <div class="config-item">
+                    <div class="config-label">Search Query</div>
+                    <div class="config-value">Claude Code</div>
+                </div>
+                <div class="config-item">
+                    <div class="config-label">Tab</div>
+                    <div class="config-value">Latest</div>
+                </div>
+                <div class="config-item">
+                    <div class="config-label">Scanned</div>
+                    <div class="config-value">~15 posts</div>
+                </div>
+                <div class="config-item">
+                    <div class="config-label">Selected</div>
+                    <div class="config-value">4 posts</div>
+                </div>
+                <div class="config-item">
+                    <div class="config-label">Persona</div>
+                    <div class="config-value">Tech Practitioner</div>
+                </div>
+                <div class="config-item">
+                    <div class="config-label">Account</div>
+                    <div class="config-value">vaultrunner_test</div>
+                </div>
+            </div>
+            <div class="strategy-feedback" id="strategyFeedback" style="display: none;">
+                <div class="feedback-label">How should I improve discovery?</div>
+                <textarea placeholder="e.g., 'Search for MCP servers instead', 'Look at replies more', 'Focus on accounts with 1k+ followers'"></textarea>
+                <button class="btn btn-approve" onclick="saveFeedback('strategy')">Save Strategy Feedback</button>
+            </div>
+        </div>
+
+        <h2 style="font-size: 16px; color: var(--text-secondary); margin-bottom: 20px;">Engagement Opportunities (4 found, 2 drafted)</h2>
+
+        <!-- Engagement Pair 1 - Has Draft -->
+        <div class="engagement-pair has-draft">
+            <div class="pair-header">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span class="pair-number">1</span>
+                    <span style="font-weight: 600;">@jshearin01</span>
+                </div>
+                <div class="pair-status">
+                    <span class="status-dot draft-ready"></span>
+                    <span style="color: var(--success);">Draft Ready</span>
+                </div>
+            </div>
+
+            <div class="original-post">
+                <div class="post-label">Original Post Found</div>
+                <div class="author-row">
+                    <div class="author">
+                        <span class="author-handle">@jshearin01</span>
+                        <span class="author-name">John Shearin</span>
+                    </div>
+                    <div class="relevance-badge score-high">
+                        Relevance: <strong>10/10</strong>
+                    </div>
+                </div>
+                <div class="post-content">
+                    Sharing frankbria/ralph-claude-code - Autonomous AI development loop for Claude Code with intelligent exit detection (3k stars, 194 forks)
+                </div>
+                <div class="relevance-reason">
+                    <strong>Why relevant:</strong> Long-running autonomous Claude Code agents - core VaultRunner use case for browser automation
+                </div>
+            </div>
+
+            <div class="draft-reply">
+                <div class="draft-label">Your Draft Reply</div>
+                <div class="draft-header">
+                    <div class="meta-tags">
+                        <span class="meta-tag">Persona: Technical Practitioner</span>
+                        <span class="meta-tag">Tone: Technical + problem-solving</span>
+                    </div>
+                    <span class="promo-badge promo-medium">Promo: Medium</span>
+                </div>
+                <div class="draft-content">ralph-claude-code is great for the loop mechanics. One challenge we ran into with long-running agents: authentication. If your agent needs to interact with web apps (GitHub, Notion, etc.), managing credentials securely becomes tricky.
+
+We built VaultRunner to solve this - hooks into 1Password so Claude Code agents can auth to sites without exposing credentials in code or prompts. Works well with autonomous loops like this.</div>
+            </div>
+
+            <div class="feedback-section">
+                <div class="feedback-row">
+                    <div class="feedback-group">
+                        <div class="feedback-label">Post Quality</div>
+                        <div class="feedback-buttons">
+                            <button class="btn btn-approve">Good Find</button>
+                            <button class="btn btn-secondary">Skip</button>
+                            <button class="btn btn-secondary">Not Relevant</button>
+                        </div>
+                    </div>
+                    <div class="feedback-group">
+                        <div class="feedback-label">Draft Action</div>
+                        <div class="feedback-buttons">
+                            <button class="btn btn-approve">Approve</button>
+                            <button class="btn btn-edit">Edit</button>
+                            <button class="btn btn-reject">Reject</button>
+                        </div>
+                    </div>
+                </div>
+                <textarea placeholder="Feedback: What should change? Too promotional? Different angle?"></textarea>
+            </div>
+        </div>
+
+        <!-- Engagement Pair 2 - Has Draft -->
+        <div class="engagement-pair has-draft">
+            <div class="pair-header">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span class="pair-number">2</span>
+                    <span style="font-weight: 600;">@victorpaycro</span>
+                </div>
+                <div class="pair-status">
+                    <span class="status-dot draft-ready"></span>
+                    <span style="color: var(--success);">Draft Ready</span>
+                </div>
+            </div>
+
+            <div class="original-post">
+                <div class="post-label">Original Post Found</div>
+                <div class="author-row">
+                    <div class="author">
+                        <span class="author-handle">@victorpaycro</span>
+                        <span class="author-name">Victor Paytuvi</span>
+                    </div>
+                    <div class="relevance-badge score-high">
+                        Relevance: <strong>9/10</strong>
+                    </div>
+                </div>
+                <div class="post-content">
+                    How I Used Claude Code to Make My Obsidian Second Brain Self-Managing - discussing maintenance loops and /start-brain command for automation
+                </div>
+                <div class="relevance-reason">
+                    <strong>Why relevant:</strong> Automation workflow with Claude Code - directly aligned with VaultRunner's target audience of automation enthusiasts
+                </div>
+            </div>
+
+            <div class="draft-reply">
+                <div class="draft-label">Your Draft Reply</div>
+                <div class="draft-header">
+                    <div class="meta-tags">
+                        <span class="meta-tag">Persona: Technical Practitioner</span>
+                        <span class="meta-tag">Tone: Genuine curiosity</span>
+                    </div>
+                    <span class="promo-badge promo-low">Promo: Low</span>
+                </div>
+                <div class="draft-content">Love the maintenance loop concept. The decay problem is real - I've been there with Notion and Obsidian both.
+
+Curious about your /start-brain skill - does it pull from external sources too, or purely local vault cleanup? Been thinking about having Claude Code automatically sync insights from web research into notes, but auth to various services is always the annoying part.</div>
+            </div>
+
+            <div class="feedback-section">
+                <div class="feedback-row">
+                    <div class="feedback-group">
+                        <div class="feedback-label">Post Quality</div>
+                        <div class="feedback-buttons">
+                            <button class="btn btn-approve">Good Find</button>
+                            <button class="btn btn-secondary">Skip</button>
+                            <button class="btn btn-secondary">Not Relevant</button>
+                        </div>
+                    </div>
+                    <div class="feedback-group">
+                        <div class="feedback-label">Draft Action</div>
+                        <div class="feedback-buttons">
+                            <button class="btn btn-approve">Approve</button>
+                            <button class="btn btn-edit">Edit</button>
+                            <button class="btn btn-reject">Reject</button>
+                        </div>
+                    </div>
+                </div>
+                <textarea placeholder="Feedback: What should change? Too promotional? Different angle?"></textarea>
+            </div>
+        </div>
+
+        <!-- Engagement Pair 3 - No Draft -->
+        <div class="engagement-pair">
+            <div class="pair-header">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span class="pair-number">3</span>
+                    <span style="font-weight: 600;">@jakepenn_</span>
+                </div>
+                <div class="pair-status">
+                    <span class="status-dot no-draft"></span>
+                    <span style="color: var(--text-secondary);">No Draft</span>
+                </div>
+            </div>
+
+            <div class="original-post">
+                <div class="post-label">Original Post Found</div>
+                <div class="author-row">
+                    <div class="author">
+                        <span class="author-handle">@jakepenn_</span>
+                        <span class="author-name">jakepenn</span>
+                    </div>
+                    <div class="relevance-badge score-medium">
+                        Relevance: <strong>7/10</strong>
+                    </div>
+                </div>
+                <div class="post-content">
+                    Discussing Svelte + Rails + Claude Code - complexity handling across codebases
+                </div>
+                <div class="relevance-reason">
+                    <strong>Why relevant:</strong> Developer using Claude Code for complex tasks - target audience
+                </div>
+            </div>
+
+            <div class="no-draft-section">
+                No draft generated (lower relevance score)
+                <br>
+                <button class="btn btn-generate">Generate Draft</button>
+            </div>
+
+            <div class="feedback-section">
+                <div class="feedback-row">
+                    <div class="feedback-group">
+                        <div class="feedback-label">Post Quality</div>
+                        <div class="feedback-buttons">
+                            <button class="btn btn-approve">Good Find</button>
+                            <button class="btn btn-secondary">Skip</button>
+                            <button class="btn btn-secondary">Not Relevant</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Engagement Pair 4 - No Draft -->
+        <div class="engagement-pair">
+            <div class="pair-header">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span class="pair-number">4</span>
+                    <span style="font-weight: 600;">@dvnyvn</span>
+                </div>
+                <div class="pair-status">
+                    <span class="status-dot no-draft"></span>
+                    <span style="color: var(--text-secondary);">No Draft</span>
+                </div>
+            </div>
+
+            <div class="original-post">
+                <div class="post-label">Original Post Found</div>
+                <div class="author-row">
+                    <div class="author">
+                        <span class="author-handle">@dvnyvn</span>
+                        <span class="author-name">dvny</span>
+                    </div>
+                    <div class="relevance-badge score-low">
+                        Relevance: <strong>6/10</strong>
+                    </div>
+                </div>
+                <div class="post-content">
+                    Discussing skill gap between coders who use Claude vs non-coders who use Claude
+                </div>
+                <div class="relevance-reason">
+                    <strong>Why relevant:</strong> General Claude discussion - could engage on tooling that helps bridge the gap
+                </div>
+            </div>
+
+            <div class="no-draft-section">
+                No draft generated (lower relevance score)
+                <br>
+                <button class="btn btn-generate">Generate Draft</button>
+            </div>
+
+            <div class="feedback-section">
+                <div class="feedback-row">
+                    <div class="feedback-group">
+                        <div class="feedback-label">Post Quality</div>
+                        <div class="feedback-buttons">
+                            <button class="btn btn-approve">Good Find</button>
+                            <button class="btn btn-secondary">Skip</button>
+                            <button class="btn btn-secondary">Not Relevant</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="toast" id="toast">Feedback saved!</div>
+
+    <script>
+        function toggleStrategyFeedback() {
+            const el = document.getElementById('strategyFeedback');
+            el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function saveFeedback(type) {
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        document.querySelectorAll('.btn-approve').forEach(btn => {
+            btn.addEventListener('click', function() {
+                saveFeedback('approve');
+                this.textContent = 'Approved!';
+                this.style.background = '#17bf63';
+            });
+        });
+
+        document.querySelectorAll('.btn-reject').forEach(btn => {
+            btn.addEventListener('click', function() {
+                saveFeedback('reject');
+                this.closest('.engagement-pair').style.opacity = '0.4';
+            });
+        });
+    </script>
+</body>
+</html>
